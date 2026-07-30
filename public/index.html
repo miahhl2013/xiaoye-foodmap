@@ -972,11 +972,34 @@ function updateSelectedLabel() {
   if (!selectedDate) { el.innerHTML = '点击日历上的日期'; return; }
   const isVaccine = vaccineDatesArr.includes(selectedDate);
   let foodHint = '';
+
+  // 1. 先从 scheduleData 的 dailyFoods 中找（排敏日）
   for (const phase of scheduleData) {
     for (const food of phase.dailyFoods) {
-      if (food.date === selectedDate) foodHint = food.food;
+      if (food.date === selectedDate) {
+        foodHint = food.food;
+        break;
+      }
+    }
+    if (foodHint) break;
+  }
+
+  // 2. 如果没找到，向前回溯找最近排敏日的食材（冻结日 + 疫苗日都用）
+  if (!foodHint) {
+    for (let i = scheduleData.length - 1; i >= 0; i--) {
+      const dailyFoods = scheduleData[i].dailyFoods;
+      for (let j = dailyFoods.length - 1; j >= 0; j--) {
+        if (dailyFoods[j].date < selectedDate) {
+          if (!vaccineDatesArr.includes(dailyFoods[j].date)) {
+            foodHint = `继续吃 ${dailyFoods[j].food}`;
+            break;
+          }
+        }
+      }
+      if (foodHint) break;
     }
   }
+
   let html = `已选择 <strong style="color:#2C2C2C">${selectedDate}</strong>`;
   if (isVaccine) html += ' · <span style="color:#2196F3">疫苗日</span>';
   if (foodHint) html += `<br/><span style="display:inline-block;margin-top:6px;padding:6px 16px;background:linear-gradient(135deg,#4CAF50,#66BB6A);color:#FFF;border-radius:18px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(76,175,80,0.25)">${foodHint}</span>`;
