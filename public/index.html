@@ -660,6 +660,22 @@ function getUnlockedFoods(schedule) {
     const isCurrent = dayjs(todayStr).isSame(dayjs(phaseStartDate)) ||
       (dayjs(todayStr).isAfter(dayjs(phaseStartDate)) && !dayjs(todayStr).isAfter(dayjs(phaseEndDate)));
 
+    // 构建该类别的所有食材列表：testFood 排第一个，其余是 otherFoods
+    const allFoods = [phase.testFood, ...(phase.otherFoods || [])];
+    const foods = allFoods.map((foodName, idx) => {
+      // testFood（idx=0）在排敏中时标记为 current，已排敏标记为 unlocked
+      // otherFoods（idx>0）只在类别已排敏时才 unlocked，否则 waiting
+      let status;
+      if (isUnlocked) {
+        status = 'done';
+      } else if (isCurrent && idx === 0) {
+        status = 'current';
+      } else {
+        status = 'waiting';
+      }
+      return { name: foodName, status: status, isTestFood: idx === 0 };
+    });
+
     unlocked.push({
       phaseId: phase.phaseId,
       phaseName: phase.phaseName,
@@ -667,6 +683,7 @@ function getUnlockedFoods(schedule) {
       category: phase.phaseName,
       testFood: phase.testFood,
       otherFoods: phase.otherFoods,
+      allFoods: foods,
       unlocked: isUnlocked,
       isCurrent: isCurrent,
       completedDate: isUnlocked ? phaseEndDate : null,
@@ -1007,6 +1024,10 @@ function buildFoodFilters() {
     const cat = f.category || f.phaseName;
     if (!catSet.has(cat)) { catSet.add(cat); categories.push(cat); }
   }
+  // 如果 activeFoodCategory 不在有效列表中，回退到"全部"
+  if (activeFoodCategory !== '全部' && !catSet.has(activeFoodCategory)) {
+    activeFoodCategory = '全部';
+  }
   let html = '';
   for (const cat of categories) {
     const active = cat === activeFoodCategory ? ' active' : '';
@@ -1015,30 +1036,67 @@ function buildFoodFilters() {
   document.getElementById('foodCategoryTabs').innerHTML = html;
 }
 
+function getCategoryStatus(categoryName) {
+  // 合并同名类别（如多个"蔬菜类"），只要有一个在 current 就是 current
+  const items = allFoodsData.filter(f => (f.category || f.phaseName) === categoryName);
+  if (items.length === 0) return 'waiting';
+  if (items.every(f => f.unlocked)) return 'done';
+  if (items.some(f => f.isCurrent)) return 'current';
+  return 'waiting';
+}
+
 function setFoodCategory(cat) { activeFoodCategory = cat; buildFoodFilters(); renderFoodGrid(); }
 
 function renderFoodGrid() {
-  let filtered = allFoodsData;
-  if (activeFoodCategory !== '全部') {
-    filtered = filtered.filter(f => (f.category || f.phaseName) === activeFoodCategory);
+  // 按 category 分组
+  const grouped = {};
+  const catOrder = [];
+  for (const f of allFoodsData) {
+    const cat = f.category || f.phaseName;
+    if (!grouped[cat]) { grouped[cat] = []; catOrder.push(cat); }
+    grouped[cat].push(f);
   }
+
+  // 筛选
+  const displayCats = activeFoodCategory === '全部'
+    ? catOrder
+    : catOrder.filter(c => c === activeFoodCategory);
 
   let html = '';
-  for (const f of filtered) {
-    let tagClass, tagText, iconStatus;
-    if (f.unlocked) { tagClass = 'done'; tagText = '已排敏'; iconStatus = 'status-done'; }
-    else if (f.isCurrent) { tagClass = 'current'; tagText = '排敏中'; iconStatus = 'status-current'; }
-    else { tagClass = 'waiting'; tagText = '待排敏'; iconStatus = 'status-waiting'; }
+  for (const cat of displayCats) {
+    const catItems = grouped[cat];
+    const catStatus = getCategoryStatus(cat);
+    let catTagClass, catTagText;
+    if (catStatus === 'done') { catTagClass = 'done'; catTagText = '全部解锁'; }
+    else if (catStatus === 'current') { catTagClass = 'current'; catTagText = '排敏中'; }
+    else { catTagClass = 'waiting'; catTagText = '待排敏'; }
 
-    html += `
-      <div class="food-item">
-        <div class="fi-icon-box ${iconStatus}"><span style="font-size:30px;line-height:1">${getFoodEmoji(f.phaseId)}</span></div>
-        <div class="fi-name">${f.phaseName}</div>
-        <div class="fi-tag ${tagClass}">${tagText}</div>
-      </div>
-    `;
+    // 分类标题行
+    html += `<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:${displayCats.indexOf(cat)>0?'16px':'0'}">
+      <span style="font-size:16px;font-weight:700;color:#2C2C2C">${cat}</span>
+      <span class="fi-tag ${catTagClass}" style="font-size:11px">${catTagText}</span>
+    </div>`;
+
+    // 该分类下所有食材
+    for (const phase of catItems) {
+      for (const food of phase.allFoods) {
+        let tagClass, tagText, iconStatus;
+        if (food.status === 'done') { tagClass = 'done'; tagText = '已解锁'; iconStatus = 'status-done'; }
+        else if (food.status === 'current') { tagClass = 'current'; tagText = '排敏中'; iconStatus = 'status-current'; }
+        else { tagClass = 'waiting'; tagText = '待解锁'; iconStatus = 'status-waiting'; }
+
+        html += `
+          <div class="food-item">
+            <div class="fi-icon-box ${iconStatus}"><span style="font-size:28px;line-height:1">${getFoodEmoji(phase.phaseId)}</span></div>
+            <div class="fi-name">${food.name}</div>
+            <div class="fi-tag ${tagClass}">${tagText}</div>
+          </div>
+        `;
+      }
+    }
   }
-  if (filtered.length === 0) {
+
+  if (displayCats.length === 0) {
     html = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#B8A99A;">没有找到匹配的食材</div>';
   }
   document.getElementById('foodGrid').innerHTML = html;
