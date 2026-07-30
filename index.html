@@ -979,7 +979,7 @@ function updateSelectedLabel() {
   }
   let html = `已选择 <strong style="color:#2C2C2C">${selectedDate}</strong>`;
   if (isVaccine) html += ' · <span style="color:#2196F3">疫苗日</span>';
-  if (foodHint) html += `<br/>${foodHint}`;
+  if (foodHint) html += `<br/><span style="display:inline-block;margin-top:6px;padding:6px 16px;background:linear-gradient(135deg,#4CAF50,#66BB6A);color:#FFF;border-radius:18px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(76,175,80,0.25)">${foodHint}</span>`;
   el.innerHTML = html;
 }
 
