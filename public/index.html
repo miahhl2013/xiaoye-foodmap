@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小野辅食计划</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #F8F6F2;
+      color: #333;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .top-section {
+      background: #FFFFFF;
+      padding: 18px 20px 14px;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2C2C2C;
+      letter-spacing: 0.5px;
+    }
+
+    /* ========== 粉色主卡片 ========== */
+    .pink-card {
+      margin: 0 16px 24px;
+      background: linear-gradient(180deg, #FFE5E5 0%, #FFD6E0 100%);
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .progress-block { margin-bottom: 20px; }
+    .progress-label-row {
+      display: flex;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .progress-label-text {
+      font-size: 14px;
+      color: #8B5E5E;
+    }
+    .progress-label-text strong {
+      color: #1F8C4D;
+      font-weight: 700;
+      font-size: 32px;
+    }
+    .progress-bar-outer {
+      height: 10px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50 0%, #81C784 100%);
+      border-radius: 5px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ========== 今日食材 ========== */
+    .today-card {
+      background: transparent;
+      text-align: center;
+      padding: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .today-icon-wrap {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+    }
+    .today-icon-wrap.wrap-green {
+      background: #C8E6C8;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .today-icon-wrap.wrap-blue {
+      background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+      box-shadow: 0 4px 16px rgba(33,150,243,0.18);
+    }
+    .today-icon-wrap.wrap-gray {
+      background: linear-gradient(135deg, #F5F5F5, #EEEEEE);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .today-food-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: #2C2C2C;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+    .today-day-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1F8C4D;
+      margin-bottom: 8px;
+    }
+    .today-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .today-status-icon {
+      width: 20px; height: 20px;
+    }
+    .today-status-text {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .today-status-text.ok {
+      display: none;
+    }
+    .today-status-text.blue { color: #2196F3; }
+    .today-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #E8943A;
+      background: #FFF8EC;
+      border-radius: 12px;
+      padding: 8px 16px;
+      display: inline-block;
+      border: 1px solid rgba(232,148,58,0.12);
+    }
+
+    /* ========== 日历 ========== */
+    .calendar-card {
+      margin: 0 20px 24px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 24px 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: none;
+    }
+    .cal-month-header {
+      display: flex; align-items: center; justify-content: center;
+      gap: 18px; margin-bottom: 14px;
+    }
+    .cal-nav-arrow {
+      width: 34px; height: 34px;
+      border-radius: 50%; border: none;
+      background: #F5F3EE;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #8B7355;
+      transition: all 0.15s;
+    }
+    .cal-nav-arrow:active { background: #E8E2D5; }
+    .cal-nav-arrow svg { width: 16px; height: 16px; }
+    .cal-month-title {
+      font-size: 17px; font-weight: 700;
+      color: #2C2C2C;
+      min-width: 110px; text-align: center;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 2px;
+      background: #FAF8F4;
+      border-radius: 10px;
+      padding: 6px 0;
+    }
+    .cal-wd {
+      text-align: center; font-size: 12px;
+      color: #B8A99A; font-weight: 600;
+    }
+    .cal-wd:first-child, .cal-wd:last-child { color: #D4A08A; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer;
+      transition: all 0.15s;
+      position: relative; color: #2C2C2C;
+    }
+    .cal-cell.empty { cursor: default; }
+    .cal-cell .cell-num { font-size: 15px; font-weight: 500; line-height: 1; }
+    .cal-cell.today { background: #EDF7ED; border-radius: 50%; }
+    .cal-cell.today .cell-num { color: #2E7D32; font-weight: 700; }
+    .cal-cell.selected { background: #E8F0FE; border-radius: 50%; }
+    .cal-cell.has-food .cell-num { font-weight: 600; }
+    .cal-cell.is-vaccine .cell-num { color: #1565C0; font-weight: 700; }
+    .cal-cell.is-vaccine { background: #F0F7FF; border-radius: 12px; }
+    .cal-cell.freeze-day .cell-num { color: #BDBDBD; }
+
+    .cal-legend {
+      display: flex; justify-content: center;
+      gap: 18px; margin-top: 12px;
+      font-size: 11px; color: #B8A99A;
+    }
+    .cal-legend-item { display: flex; align-items: center; gap: 5px; }
+    .cal-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cal-legend-dot.green { background: #4CAF50; }
+    .cal-legend-dot.gray { background: #CFD8DC; }
+    .cal-legend-dot.blue { background: #2196F3; }
+
+    .vaccine-btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-v {
+      flex: 1; padding: 12px 0;
+      border-radius: 22px; border: none;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      text-align: center;
+    }
+    .btn-v:active { transform: scale(0.96); }
+    .btn-v-mark { background: #4CAF50; color: #FFF; box-shadow: 0 3px 10px rgba(76,175,80,0.2); }
+    .btn-v-unmark { background: #FFF; color: #999; border: 2px solid #EEECE6; }
+    .selected-info {
+      text-align: center; font-size: 12px;
+      color: #B8A99A; margin-top: 10px;
+    }
+
+    /* ========== 食材库面板 ========== */
+    .foods-panel {
+      margin: 0 20px 24px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 24px 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .foods-panel-title { font-size: 17px; font-weight: 700; color: #2C2C2C; margin-bottom: 14px; }
+    .cat-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      padding: 8px 16px; border-radius: 22px;
+      font-size: 13px; font-weight: 600;
+      white-space: nowrap;
+      border: 2px solid #EEECE6;
+      background: #FFF;
+      color: #8B7355;
+      cursor: pointer; transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .cat-tab.active { background: #4CAF50; color: #FFF; border-color: #4CAF50; }
+    .cat-tab:active { transform: scale(0.95); }
+
+    .food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .food-item {
+      background: #FAF8F4;
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1.5px solid transparent;
+    }
+    .food-item:active { transform: scale(0.96); border-color: #E8E2D5; }
+    .food-item .fi-icon-box {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fi-icon-box.status-done { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+    .fi-icon-box.status-current { background: linear-gradient(135deg, #FFF8E1, #FFECB3); }
+    .fi-icon-box.status-waiting { background: linear-gradient(135deg, #F5F5F5, #ECECEC); }
+    .food-item .fi-name { font-size: 15px; font-weight: 700; color: #2C2C2C; }
+    .food-item .fi-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 10px; margin-top: 4px;
+    }
+    .fi-tag.done { background: #E8F5E9; color: #2E7D32; }
+    .fi-tag.current { background: #FFF8E1; color: #E8943A; }
+    .fi-tag.waiting { background: #F5F5F5; color: #BDBDBD; }
+
+    /* ========== 底部导航 ========== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #F0EDE6;
+      display: flex;
+      padding: 6px 0 env(safe-area-inset-bottom, 8px);
+      z-index: 20;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.03);
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; padding: 6px 0;
+      cursor: pointer; border: none; background: none;
+      color: #B8A99A; font-size: 11px;
+      transition: all 0.15s; position: relative;
+    }
+    .nav-item.active { color: #4CAF50; }
+    .nav-item svg { width: 22px; height: 22px; margin-bottom: 1px; }
+    .nav-item.active::before {
+      content: ''; position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 2px;
+      background: #4CAF50; border-radius: 1px;
+    }
+
+    /* ========== Toast ========== */
+    .toast {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.75); color: #FFF;
+      padding: 12px 24px; border-radius: 12px;
+      font-size: 15px; z-index: 100;
+      animation: toastFade 2s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes toastFade {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 白色标题栏 ===== -->
+  <div class="top-section">
+    <div class="header-row">
+      <div class="header-title-group">
+        <div class="header-title">小野辅食计划</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 粉色主卡片 ===== -->
+  <div class="pink-card">
+    <div class="progress-block">
+      <div class="progress-label-row">
+        <span class="progress-label-text"><strong id="progressPercentVal">0%</strong> 已完成排敏（<span id="progressDone">0</span>/<span id="progressTotal">0</span>种食材）</span>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="today-card hidden" id="todayCard">
+      <div class="today-icon-wrap wrap-green" id="todayIconWrap">
+        <div class="today-icon-svg" id="todayIconSVG"></div>
+      </div>
+      <div class="today-food-name" id="todayFoodName">-</div>
+      <div class="today-day-label" id="todayDayLabel">排敏中</div>
+      <div class="today-status-row">
+        <div class="today-status-text ok" id="todayStatusText">无不适</div>
+      </div>
+      <div class="today-note hidden" id="todayNote"></div>
+    </div>
+  </div>
+
+  <!-- ===== 日历 Tab ===== -->
+  <div id="tabCalendarContent">
+    <div class="calendar-card">
+      <div class="cal-month-header">
+        <button class="cal-nav-arrow" onclick="prevMonth()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="cal-month-title" id="calMonthTitle">2026年7月</div>
+        <button class="cal-nav-arrow" onclick="nextMonth()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays">
+        <div class="cal-wd">日</div><div class="cal-wd">一</div><div class="cal-wd">二</div>
+        <div class="cal-wd">三</div><div class="cal-wd">四</div><div class="cal-wd">五</div>
+        <div class="cal-wd">六</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span class="cal-legend-item"><span class="cal-legend-dot green"></span>排敏日</span>
+        <span class="cal-legend-item"><span class="cal-legend-dot gray"></span>疫苗休息</span>
+        <span class="cal-legend-item"><span class="cal-legend-dot blue"></span>疫苗日</span>
+      </div>
+      <div class="vaccine-btn-row">
+        <button class="btn-v btn-v-mark" onclick="markVaccineDay(true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px">
+            <path d="M8 21h8M12 3v12M5 12l4 4 6-7"/>
+          </svg>
+          标记疫苗日
+        </button>
+        <button class="btn-v btn-v-unmark" onclick="markVaccineDay(false)">取消疫苗日</button>
+      </div>
+      <div class="selected-info" id="selectedDateLabel">点击日历上的日期</div>
+    </div>
+  </div>
+
+  <!-- ===== 食材库 Tab ===== -->
+  <div id="tabFoodsContent" class="hidden">
+    <div class="foods-panel">
+      <div class="foods-panel-title">全部食材</div>
+      <div class="cat-tabs" id="foodCategoryTabs"></div>
+      <div class="food-grid" id="foodGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== 底部导航 ===== -->
+  <div class="bottom-nav">
+    <button class="nav-item active" data-nav="calendar" onclick="switchTab('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="4" width="18" height="18" rx="3"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+      </svg>
+      <span>排敏日历</span>
+    </button>
+    <button class="nav-item" data-nav="foods" onclick="switchTab('foods')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <line x1="3" y1="8" x2="21" y2="8"/>
+        <line x1="8" y1="8" x2="8" y2="21"/>
+        <line x1="16" y1="8" x2="16" y2="21"/>
+      </svg>
+      <span>食材库</span>
+    </button>
+  </div>
+
+  <div id="toastContainer"></div>
+
+<script>
+// ============================================================
+//  内嵌数据 — 排敏计划（原 food-plan.json）
+// ============================================================
+const FOOD_PLAN = {
+  startDate: "2026-07-16",
+  phases: [
+    { id: "grain", name: "谷物类", icon: "🌾", testDays: 3, testFood: "米粉", otherFoods: ["小米糊", "燕麦糊", "大米粥"], tips: "从单一谷物开始，观察宝宝消化情况" },
+    { id: "redMeat", name: "红肉类", icon: "🥩", testDays: 3, testFood: "猪肉", otherFoods: ["牛肉", "羊肉"], tips: "红肉富含铁元素，做成细腻的肉泥" },
+    { id: "spinach", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "菠菜", otherFoods: ["油菜", "白菜", "生菜", "娃娃菜"], tips: "焯水后打成泥，去除草酸" },
+    { id: "oil", name: "油脂类", icon: "🧈", testDays: 3, testFood: "核桃油", otherFoods: ["亚麻籽油", "牛油果油"], tips: "每天1-2滴，滴入辅食中即可" },
+    { id: "whiteMeat", name: "白肉类", icon: "🍗", testDays: 3, testFood: "鸡肉", otherFoods: ["鸡胸肉", "鸡腿肉", "火鸡肉"], tips: "白肉易消化，适合早期引入" },
+    { id: "broccoli", name: "蔬菜类", icon: "🥦", testDays: 3, testFood: "西蓝花", otherFoods: ["花菜", "菜心"], tips: "蒸熟打泥，保留营养" },
+    { id: "organ", name: "内脏类", icon: "🫁", testDays: 3, testFood: "猪肝", otherFoods: ["鸡肝", "鸭肝"], tips: "肝脏富含铁和维A，每周不超过2次" },
+    { id: "bean", name: "豆类", icon: "🫛", testDays: 3, testFood: "豌豆", otherFoods: ["毛豆", "扁豆", "蚕豆"], tips: "煮熟后打成泥，注意胀气反应" },
+    { id: "fish", name: "鱼类", icon: "🐟", testDays: 3, testFood: "三文鱼", otherFoods: ["鳕鱼", "鲈鱼", "龙利鱼"], tips: "选择刺少的鱼类，蒸熟后仔细检查" },
+    { id: "pumpkin", name: "蔬菜类", icon: "🎃", testDays: 3, testFood: "南瓜", otherFoods: ["红薯", "紫薯", "山药"], tips: "蒸熟后直接压泥，口感甜糯" },
+    { id: "seafood", name: "海鲜类", icon: "🦐", testDays: 3, testFood: "基围虾", otherFoods: ["虾仁", "蟹肉"], tips: "海鲜是高致敏食物，仔细观察过敏反应" },
+    { id: "root", name: "根茎类", icon: "🥔", testDays: 3, testFood: "土豆", otherFoods: ["胡萝卜", "白萝卜", "芋头"], tips: "蒸熟压泥，土豆泥口感细腻" },
+    { id: "fruit", name: "水果类", icon: "🍎", testDays: 3, testFood: "苹果泥", otherFoods: ["香蕉泥", "梨泥", "牛油果泥"], tips: "选择熟透的水果，去皮后刮泥或打泥" },
+    { id: "egg", name: "蛋类", icon: "🥚", testDays: 12, testFood: "蛋黄", subStages: [{ name: "1/8蛋黄", days: 3 }, { name: "1/4蛋黄", days: 3 }, { name: "1/2蛋黄", days: 3 }, { name: "整个蛋黄", days: 3 }], otherFoods: ["鹌鹑蛋黄"], tips: "从1/8蛋黄开始逐步增加，蛋白1岁后再尝试" },
+    { id: "congee", name: "粥品类", icon: "🍚", testDays: 12, testFood: "粥", subStages: [{ name: "10倍粥", days: 3 }, { name: "8倍粥", days: 3 }, { name: "5倍粥", days: 3 }, { name: "3倍粥", days: 3 }], otherFoods: ["小米粥", "燕麦粥", "混合粥"], tips: "粥的浓度逐步增加，10倍粥=米:水=1:10" }
+  ],
+  vaccineRule: { freezeDays: 3, description: "疫苗当天+后续2天不引入新食材" }
+};
+
+// ============================================================
+//  简易 dayjs — 只实现需要的功能，零依赖
+// ============================================================
+function dayjs(input) {
+  let d;
+  if (typeof input === 'string') {
+    const parts = input.split('-');
+    d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  } else if (input instanceof Date) {
+    d = new Date(input);
+  } else {
+    d = new Date();
+  }
+  // 去除时区影响：强制使用当天 00:00:00
+  d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+  return {
+    _d: d,
+    format: function(fmt) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return fmt === 'YYYY-MM-DD' ? `${y}-${m}-${day}` : `${y}-${m}-${day}`;
+    },
+    clone: function() { return dayjs(new Date(d)); },
+    add: function(n, unit) {
+      const nd = new Date(d);
+      if (unit === 'day') nd.setDate(nd.getDate() + n);
+      return dayjs(nd);
+    },
+    subtract: function(n, unit) {
+      const nd = new Date(d);
+      if (unit === 'day') nd.setDate(nd.getDate() - n);
+      return dayjs(nd);
+    },
+    isSame: function(otherDate) {
+      const od = typeof otherDate === 'string' ? dayjs(otherDate)._d : otherDate._d;
+      return d.getTime() === od.getTime();
+    },
+    isAfter: function(otherDate) {
+      const od = typeof otherDate === 'string' ? dayjs(otherDate)._d : otherDate._d;
+      return d.getTime() > od.getTime();
+    },
+    isBefore: function(otherDate) {
+      const od = typeof otherDate === 'string' ? dayjs(otherDate)._d : otherDate._d;
+      return d.getTime() < od.getTime();
+    },
+    diff: function(otherDate, unit) {
+      const od = typeof otherDate === 'string' ? dayjs(otherDate)._d : otherDate._d;
+      const ms = d.getTime() - od.getTime();
+      return unit === 'day' ? Math.round(ms / 86400000) : ms;
+    }
+  };
+}
+
+// ============================================================
+//  本地存储 — 疫苗日期（替代 user-data.json）
+// ============================================================
+const STORAGE_KEY = 'xiaoye_vaccine_dates';
+
+function loadVaccineDates() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : ["2026-08-11", "2026-08-25"]; // 默认值
+  } catch (e) { return []; }
+}
+
+function saveVaccineDates(dates) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dates));
+}
+
+// ============================================================
+//  核心计算引擎 — 移植自 food-engine.js
+// ============================================================
+function isInVaccineFreeze(dateStr, vaccineDates, freezeDays) {
+  const date = dayjs(dateStr);
+  for (const vd of vaccineDates) {
+    const vaccineDay = dayjs(vd);
+    const diff = date.diff(vaccineDay, 'day');
+    if (diff >= 0 && diff < freezeDays) return true;
+  }
+  return false;
+}
+
+function calculateSchedule(vaccineDates) {
+  const plan = FOOD_PLAN;
+  const startDate = dayjs(plan.startDate);
+  const vdSet = new Set(vaccineDates || []);
+  const freezeDays = plan.vaccineRule.freezeDays;
+
+  const schedule = [];
+  let currentDate = startDate.clone();
+
+  for (const phase of plan.phases) {
+    const phaseDays = phase.testDays || 3;
+    const phaseStart = currentDate.clone();
+    const dailyFoods = [];
+    let cursor = currentDate.clone();
+
+    for (let d = 0; d < phaseDays; d++) {
+      const dateStr = cursor.format('YYYY-MM-DD');
+      let foodName;
+
+      if (phase.subStages) {
+        let dayOffset = 0;
+        for (const sub of phase.subStages) {
+          if (d < dayOffset + sub.days) {
+            foodName = `${phase.testFood}（${sub.name}）`;
+            break;
+          }
+          dayOffset += sub.days;
+        }
+      } else {
+        foodName = phase.testFood;
+      }
+
+      dailyFoods.push({
+        date: dateStr,
+        food: foodName,
+        phaseId: phase.id,
+        phaseName: phase.name,
+        icon: phase.icon,
+        status: 'normal',
+        note: ''
+      });
+
+      cursor = cursor.add(1, 'day');
+    }
+
+    const phaseEndDate = cursor.subtract(1, 'day').format('YYYY-MM-DD');
+
+    schedule.push({
+      phaseId: phase.id,
+      phaseName: phase.name,
+      icon: phase.icon,
+      testFood: phase.testFood,
+      otherFoods: phase.otherFoods,
+      tips: phase.tips,
+      subStages: phase.subStages || null,
+      days: phaseDays,
+      startDate: phaseStart.format('YYYY-MM-DD'),
+      endDate: phaseEndDate,
+      dailyFoods: dailyFoods,
+    });
+
+    // 疫苗冻结期跳过
+    while (isInVaccineFreeze(cursor.format('YYYY-MM-DD'), vdSet, freezeDays)) {
+      cursor = cursor.add(1, 'day');
+    }
+
+    currentDate = cursor;
+  }
+
+  return schedule;
+}
+
+function getTodayInfo(schedule) {
+  const todayStr = dayjs().format('YYYY-MM-DD');
+
+  for (const phase of schedule) {
+    for (const food of phase.dailyFoods) {
+      if (food.date === todayStr) {
+        return { today: food, phase: phase };
+      }
+    }
+  }
+
+  const firstPhase = schedule[0];
+  if (dayjs(todayStr).isBefore(dayjs(firstPhase.dailyFoods[0].date))) {
+    return {
+      today: { date: todayStr, food: null, status: 'before_start', note: '排敏尚未开始' },
+      phase: null
+    };
+  }
+
+  return {
+    today: { date: todayStr, food: null, status: 'completed', note: '所有排敏已完成！' },
+    phase: null
+  };
+}
+
+function getUnlockedFoods(schedule) {
+  const todayStr = dayjs().format('YYYY-MM-DD');
+  const unlocked = [];
+
+  for (const phase of schedule) {
+    const phaseEndDate = phase.endDate;
+    const phaseStartDate = phase.startDate;
+    const isUnlocked = dayjs(todayStr).isAfter(dayjs(phaseEndDate));
+    const isCurrent = dayjs(todayStr).isSame(dayjs(phaseStartDate)) ||
+      (dayjs(todayStr).isAfter(dayjs(phaseStartDate)) && !dayjs(todayStr).isAfter(dayjs(phaseEndDate)));
+
+    unlocked.push({
+      phaseId: phase.phaseId,
+      phaseName: phase.phaseName,
+      icon: phase.icon,
+      category: phase.phaseName,
+      testFood: phase.testFood,
+      otherFoods: phase.otherFoods,
+      unlocked: isUnlocked,
+      isCurrent: isCurrent,
+      completedDate: isUnlocked ? phaseEndDate : null,
+      tips: phase.tips
+    });
+  }
+
+  return unlocked;
+}
+
+function getProgress(schedule) {
+  const plan = FOOD_PLAN;
+  const totalDays = plan.phases.reduce((sum, p) => sum + (p.testDays || 3), 0);
+  const todayStr = dayjs().format('YYYY-MM-DD');
+
+  let completedDays = 0;
+  for (const phase of schedule) {
+    for (const food of phase.dailyFoods) {
+      if (food.date < todayStr) completedDays++;
+    }
+  }
+
+  const firstDay = schedule[0]?.dailyFoods[0]?.date;
+  const lastPhase = schedule[schedule.length - 1];
+  const lastFoods = lastPhase?.dailyFoods;
+  const lastDay = lastFoods ? lastFoods[lastFoods.length - 1].date : firstDay;
+  const totalSpan = dayjs(lastDay).diff(dayjs(firstDay), 'day') + 1;
+  const freezeDays = totalSpan - totalDays;
+
+  return {
+    completedDays: completedDays,
+    totalDays: totalDays,
+    percent: totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0,
+    normalDays: totalDays,
+    freezeDays: Math.max(0, freezeDays)
+  };
+}
+
+function getCalendarData(schedule, vaccineDatesArr, start, end) {
+  const vdSet = new Set(vaccineDatesArr || []);
+  const freezeDays = FOOD_PLAN.vaccineRule.freezeDays;
+
+  const scheduledMap = {};
+  const phaseColors = ['#4CAF50', '#F44336', '#8BC34A', '#FFC107', '#FF9800', '#4CAF50', '#9C27B0', '#00BCD4', '#2196F3', '#FF9800', '#E91E63', '#795548', '#3F51B5', '#FF5722', '#607D8B'];
+
+  for (const phase of schedule) {
+    for (const food of phase.dailyFoods) {
+      scheduledMap[food.date] = {
+        food: food.food,
+        icon: phase.icon,
+        phaseName: phase.phaseName,
+        phaseId: phase.phaseId,
+        status: 'normal',
+        note: ''
+      };
+    }
+  }
+
+  const startDate = dayjs(start);
+  const endDate = dayjs(end);
+  const allEntries = [];
+  let prevFoodInfo = null;
+  let cursor = startDate.clone();
+
+  while (!cursor.isAfter(endDate)) {
+    const dateStr = cursor.format('YYYY-MM-DD');
+
+    if (scheduledMap[dateStr]) {
+      const entry = scheduledMap[dateStr];
+      allEntries.push({
+        date: dateStr,
+        food: entry.food,
+        phaseId: entry.phaseId,
+        phaseName: entry.phaseName,
+        icon: entry.icon,
+        status: entry.status,
+        note: entry.note,
+        isVaccine: vdSet.has(dateStr),
+        isFreeze: false
+      });
+      prevFoodInfo = { food: entry.food, icon: entry.icon };
+    } else if (isInVaccineFreeze(dateStr, vdSet, freezeDays)) {
+      const pf = prevFoodInfo || {};
+      allEntries.push({
+        date: dateStr,
+        food: pf.food ? `(继续)${pf.food}` : '',
+        phaseId: '',
+        phaseName: '疫苗后恢复',
+        icon: pf.icon || '⏸',
+        status: 'vaccine_freeze',
+        note: pf.food ? `继续吃${pf.food}` : '',
+        isVaccine: false,
+        isFreeze: true
+      });
+    } else if (vdSet.has(dateStr)) {
+      const pf = prevFoodInfo || {};
+      allEntries.push({
+        date: dateStr,
+        food: pf.food || '',
+        phaseId: '',
+        phaseName: '疫苗日',
+        icon: '💉',
+        status: 'vaccine',
+        note: `继续吃${pf.food || ''}`,
+        isVaccine: true,
+        isFreeze: false
+      });
+    }
+
+    cursor = cursor.add(1, 'day');
+  }
+
+  return allEntries;
+}
+
+// ============================================================
+//  EMOJI ICON MAP
+// ============================================================
+const foodEmojiMap = {
+  grain: '🌾', redMeat: '🥩', spinach: '🥬', oil: '🧈',
+  whiteMeat: '🍗', broccoli: '🥦', organ: '🫁', bean: '🫛',
+  fish: '🐟', pumpkin: '🎃', seafood: '🦐', root: '🥔',
+  fruit: '🍎', egg: '🥚', congee: '🍚'
+};
+function getFoodEmoji(phaseId) {
+  return foodEmojiMap[phaseId] || '🍀';
+}
+
+// ============================================================
+//  全局状态
+// ============================================================
+let currentMonth = new Date();
+let selectedDate = null;
+let scheduleData = [];
+let vaccineDatesArr = [];
+let todayStr = '';
+let allFoodsData = [];
+let activeFoodCategory = '全部';
+
+// ============================================================
+//  初始化
+// ============================================================
+function init() {
+  todayStr = dayjs().format('YYYY-MM-DD');
+  selectedDate = todayStr;
+
+  // 从 localStorage 加载疫苗日期
+  vaccineDatesArr = loadVaccineDates();
+
+  // 计算排敏 schedule
+  scheduleData = calculateSchedule(vaccineDatesArr);
+
+  // 渲染各模块
+  renderTodayCard();
+  renderProgress();
+  renderCalendar();
+  loadFoodsData();
+}
+
+function renderTodayCard() {
+  const info = getTodayInfo(scheduleData);
+  const { today, phase } = info;
+
+  const card = document.getElementById('todayCard');
+  card.classList.remove('hidden');
+
+  const iconWrap = document.getElementById('todayIconWrap');
+  const statusTxt = document.getElementById('todayStatusText');
+
+  if (today.status === 'normal') {
+    const phaseId = phase.phaseId;
+    document.getElementById('todayIconSVG').innerHTML = `<span style="font-size:48px;line-height:1">${getFoodEmoji(phaseId)}</span>`;
+    document.getElementById('todayFoodName').textContent = today.food;
+    const start = phase.startDate;
+    const cur = today.date;
+    const startD = dayjs(start)._d;
+    const curD = dayjs(cur)._d;
+    const dayNum = Math.floor((curD - startD) / 86400000) + 1;
+    document.getElementById('todayDayLabel').textContent = `排敏第${dayNum}天`;
+    iconWrap.className = 'today-icon-wrap wrap-green';
+    statusTxt.className = 'today-status-text ok';
+    statusTxt.innerHTML = '';
+    document.getElementById('todayNote').classList.add('hidden');
+  } else if (today.status === 'vaccine_freeze') {
+    document.getElementById('todayIconSVG').innerHTML = '<span style="font-size:48px;line-height:1">🍀</span>';
+    document.getElementById('todayFoodName').textContent = today.food || '暂停新食材';
+    document.getElementById('todayDayLabel').textContent = '疫苗休息日';
+    iconWrap.className = 'today-icon-wrap wrap-blue';
+    statusTxt.className = 'today-status-text blue';
+    statusTxt.innerHTML = '<svg class="today-status-icon" viewBox="0 0 24 24" fill="none" stroke="#2196F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="#2196F3" stroke="none"/></svg>继续吃已解锁食材';
+    const note = document.getElementById('todayNote');
+    note.classList.remove('hidden');
+    note.textContent = today.note || '已解锁食材可正常食用';
+  } else {
+    document.getElementById('todayIconSVG').innerHTML = '<span style="font-size:48px;line-height:1">🍀</span>';
+    document.getElementById('todayFoodName').textContent = today.note || '-';
+    document.getElementById('todayDayLabel').textContent =
+      today.status === 'before_start' ? '排敏尚未开始' : '排敏已完成';
+    iconWrap.className = 'today-icon-wrap wrap-gray';
+    statusTxt.className = 'today-status-text';
+    statusTxt.innerHTML = '';
+    document.getElementById('todayNote').classList.add('hidden');
+  }
+}
+
+function renderProgress() {
+  const p = getProgress(scheduleData);
+  document.getElementById('progressPercentVal').textContent = p.percent + '%';
+  document.getElementById('progressFill').style.width = p.percent + '%';
+  document.getElementById('progressDone').textContent = p.completedDays;
+  document.getElementById('progressTotal').textContent = p.totalDays;
+}
+
+function renderCalendar() {
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  document.getElementById('calMonthTitle').textContent = `${year}年${month + 1}月`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const isCurrentMonth = (todayStr.slice(0, 7) === `${year}-${String(month + 1).padStart(2, '0')}`);
+
+  const startDate = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+  const endDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+  
+  const calendarEntries = getCalendarData(scheduleData, vaccineDatesArr, startDate, endDate);
+  const dateMap = {};
+  for (const item of calendarEntries) dateMap[item.date] = item;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-cell empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const info = dateMap[dateStr];
+    const isToday = isCurrentMonth && d === new Date().getDate();
+    const isSel = dateStr === selectedDate;
+
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    if (info) {
+      cell.classList.add('has-food');
+      if (info.isVaccine) cell.classList.add('is-vaccine');
+      if (info.isFreeze || info.status === 'vaccine_freeze') cell.classList.add('freeze-day');
+    }
+    if (isToday) cell.classList.add('today');
+    if (isSel) cell.classList.add('selected');
+    cell.dataset.date = dateStr;
+
+    const num = document.createElement('span');
+    num.className = 'cell-num';
+    num.textContent = d;
+    cell.appendChild(num);
+
+    if (info) {
+      const dotColor = info.isVaccine ? '#2196F3' : (info.isFreeze || info.status === 'vaccine_freeze') ? '#CFD8DC' : '#4CAF50';
+      const dot = document.createElement('span');
+      dot.style.cssText = `display:block;width:4px;height:4px;border-radius:50%;margin-top:2px;background:${dotColor}`;
+      cell.appendChild(dot);
+    }
+
+    cell.addEventListener('click', () => {
+      selectedDate = dateStr;
+      renderCalendar();
+      updateSelectedLabel();
+    });
+    grid.appendChild(cell);
+  }
+  updateSelectedLabel();
+}
+
+function prevMonth() { currentMonth.setMonth(currentMonth.getMonth() - 1); renderCalendar(); }
+function nextMonth() { currentMonth.setMonth(currentMonth.getMonth() + 1); renderCalendar(); }
+
+function updateSelectedLabel() {
+  const el = document.getElementById('selectedDateLabel');
+  if (!selectedDate) { el.innerHTML = '点击日历上的日期'; return; }
+  const isVaccine = vaccineDatesArr.includes(selectedDate);
+  let foodHint = '';
+  for (const phase of scheduleData) {
+    for (const food of phase.dailyFoods) {
+      if (food.date === selectedDate) foodHint = food.food;
+    }
+  }
+  let html = `已选择 <strong style="color:#2C2C2C">${selectedDate}</strong>`;
+  if (isVaccine) html += ' · <span style="color:#2196F3">疫苗日</span>';
+  if (foodHint) html += `<br/>${foodHint}`;
+  el.innerHTML = html;
+}
+
+function markVaccineDay(add) {
+  if (!selectedDate) { showToast('请先在日历上点击一个日期'); return; }
+  
+  if (add) {
+    if (!vaccineDatesArr.includes(selectedDate)) {
+      vaccineDatesArr.push(selectedDate);
+      vaccineDatesArr.sort();
+    }
+  } else {
+    vaccineDatesArr = vaccineDatesArr.filter(d => d !== selectedDate);
+  }
+  
+  saveVaccineDates(vaccineDatesArr);
+  scheduleData = calculateSchedule(vaccineDatesArr);
+  renderCalendar();
+  renderTodayCard();
+  renderProgress();
+  showToast(add ? `已标记 ${selectedDate} 为疫苗日` : `已移除 ${selectedDate} 的疫苗标记`);
+}
+
+function switchTab(tab) {
+  const isCalendar = tab === 'calendar';
+  document.getElementById('tabCalendarContent').classList.toggle('hidden', !isCalendar);
+  document.getElementById('tabFoodsContent').classList.toggle('hidden', isCalendar);
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.nav === tab);
+  });
+  if (!isCalendar) loadFoodsData();
+}
+
+function loadFoodsData() {
+  scheduleData = calculateSchedule(vaccineDatesArr);
+  allFoodsData = getUnlockedFoods(scheduleData);
+  buildFoodFilters();
+  renderFoodGrid();
+}
+
+function buildFoodFilters() {
+  const categories = ['全部'];
+  const catSet = new Set();
+  for (const f of allFoodsData) {
+    const cat = f.category || f.phaseName;
+    if (!catSet.has(cat)) { catSet.add(cat); categories.push(cat); }
+  }
+  let html = '';
+  for (const cat of categories) {
+    const active = cat === activeFoodCategory ? ' active' : '';
+    html += `<span class="cat-tab${active}" onclick="setFoodCategory('${cat}')">${cat}</span>`;
+  }
+  document.getElementById('foodCategoryTabs').innerHTML = html;
+}
+
+function setFoodCategory(cat) { activeFoodCategory = cat; buildFoodFilters(); renderFoodGrid(); }
+
+function renderFoodGrid() {
+  let filtered = allFoodsData;
+  if (activeFoodCategory !== '全部') {
+    filtered = filtered.filter(f => (f.category || f.phaseName) === activeFoodCategory);
+  }
+
+  let html = '';
+  for (const f of filtered) {
+    let tagClass, tagText, iconStatus;
+    if (f.unlocked) { tagClass = 'done'; tagText = '已排敏'; iconStatus = 'status-done'; }
+    else if (f.isCurrent) { tagClass = 'current'; tagText = '排敏中'; iconStatus = 'status-current'; }
+    else { tagClass = 'waiting'; tagText = '待排敏'; iconStatus = 'status-waiting'; }
+
+    html += `
+      <div class="food-item">
+        <div class="fi-icon-box ${iconStatus}"><span style="font-size:30px;line-height:1">${getFoodEmoji(f.phaseId)}</span></div>
+        <div class="fi-name">${f.phaseName}</div>
+        <div class="fi-tag ${tagClass}">${tagText}</div>
+      </div>
+    `;
+  }
+  if (filtered.length === 0) {
+    html = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#B8A99A;">没有找到匹配的食材</div>';
+  }
+  document.getElementById('foodGrid').innerHTML = html;
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+// ============================================================
+//  启动
+// ============================================================
+init();
+</script>
+</body>
+</html>
