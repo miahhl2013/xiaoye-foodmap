@@ -458,12 +458,35 @@ const FOOD_PLAN = {
     { id: "organ", name: "内脏类", icon: "🫁", testDays: 4, testFood: "猪肝", otherFoods: ["鸡肝", "鸭肝"], tips: "肝脏富含铁和维A，每周不超过2次" },
     { id: "bean", name: "豆类", icon: "🫛", testDays: 3, testFood: "豌豆", otherFoods: ["毛豆", "扁豆", "蚕豆"], tips: "煮熟后打成泥，注意胀气反应" },
     { id: "fish", name: "鱼类", icon: "🐟", testDays: 3, testFood: "三文鱼", otherFoods: ["鳕鱼", "鲈鱼", "龙利鱼"], tips: "选择刺少的鱼类，蒸熟后仔细检查" },
-    { id: "pumpkin", name: "蔬菜类", icon: "🎃", testDays: 3, testFood: "南瓜", otherFoods: ["红薯", "紫薯", "山药"], tips: "蒸熟后直接压泥，口感甜糯" },
-    { id: "seafood", name: "海鲜类", icon: "🦐", testDays: 3, testFood: "基围虾", otherFoods: ["虾仁", "蟹肉"], tips: "海鲜是高致敏食物，仔细观察过敏反应" },
-    { id: "root", name: "根茎类", icon: "🥔", testDays: 3, testFood: "土豆", otherFoods: ["胡萝卜", "白萝卜", "芋头"], tips: "蒸熟压泥，土豆泥口感细腻" },
+    { id: "pumpkin", name: "蔬菜类", icon: "🎃", testDays: 3, testFood: "南瓜", otherFoods: ["红薯", "紫薯"], tips: "蒸熟后直接压泥，口感甜糯" },
+    { id: "seafood", name: "海鲜类", icon: "🦐", testDays: 3, testFood: "基围虾", otherFoods: ["蟹肉"], tips: "海鲜是高致敏食物，仔细观察过敏反应" },
+    { id: "potato", name: "根茎类", icon: "🥔", testDays: 3, testFood: "土豆", otherFoods: ["胡萝卜", "芋头"], tips: "蒸熟压泥，土豆泥口感细腻" },
+    { id: "youcai", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "油菜", otherFoods: [], tips: "焯水后打泥，富含维生素" },
+    { id: "beef", name: "红肉类", icon: "🥩", testDays: 3, testFood: "牛肉", otherFoods: [], tips: "红肉富含铁和蛋白质，做成细腻的肉泥" },
+    { id: "shanyao", name: "根茎类", icon: "🍠", testDays: 3, testFood: "山药", otherFoods: [], tips: "蒸熟压泥，健脾养胃" },
+    { id: "xueyu", name: "鱼类", icon: "🐟", testDays: 3, testFood: "鳕鱼", otherFoods: ["鲈鱼"], tips: "肉质细嫩，刺少适合宝宝" },
+    { id: "wawacai", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "娃娃菜", otherFoods: [], tips: "口感嫩滑，易消化" },
+    { id: "donggua", name: "蔬菜类", icon: "🍈", testDays: 3, testFood: "冬瓜", otherFoods: [], tips: "清淡利尿，蒸熟打泥" },
+    { id: "xihulu", name: "蔬菜类", icon: "🥒", testDays: 3, testFood: "西葫芦", otherFoods: [], tips: "口感软嫩，适合初期添加" },
     { id: "fruit", name: "水果类", icon: "🍎", testDays: 3, testFood: "苹果泥", otherFoods: ["香蕉泥", "梨泥", "牛油果泥"], tips: "选择熟透的水果，去皮后刮泥或打泥" },
-    { id: "egg", name: "蛋类", icon: "🥚", testDays: 12, testFood: "蛋黄", subStages: [{ name: "1/8蛋黄", days: 3 }, { name: "1/4蛋黄", days: 3 }, { name: "1/2蛋黄", days: 3 }, { name: "整个蛋黄", days: 3 }], otherFoods: ["鹌鹑蛋黄"], tips: "从1/8蛋黄开始逐步增加，蛋白1岁后再尝试" },
-    { id: "congee", name: "粥品类", icon: "🍚", testDays: 12, testFood: "粥", subStages: [{ name: "10倍粥", days: 3 }, { name: "8倍粥", days: 3 }, { name: "5倍粥", days: 3 }, { name: "3倍粥", days: 3 }], otherFoods: ["小米粥", "燕麦粥", "混合粥"], tips: "粥的浓度逐步增加，10倍粥=米:水=1:10" }
+    { id: "congee", name: "粥品类", icon: "🍚", testDays: 12, testFood: "粥", subStages: [{ name: "10倍粥", days: 3 }, { name: "8倍粥", days: 3 }, { name: "5倍粥", days: 3 }, { name: "3倍粥", days: 3 }], otherFoods: ["小米粥", "燕麦粥", "混合粥"], tips: "粥搭配已排敏食材一起吃，浓度逐步增加", pairWith: "unlocked" },
+    { id: "egg", name: "蛋类", icon: "🥚", testDays: 12, testFood: "蛋黄", subStages: [{ name: "1/8蛋黄", days: 3 }, { name: "1/4蛋黄", days: 3 }, { name: "1/2蛋黄", days: 3 }, { name: "整个蛋黄", days: 3 }], otherFoods: ["鹌鹑蛋黄"], tips: "从1/8蛋黄开始逐步增加，搭配粥一起吃，蛋白1岁后再尝试", pairWith: "congee" },
+    { id: "shengcai", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "生菜", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "lamb", name: "红肉类", icon: "🍖", testDays: 3, testFood: "羊肉", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "tonghao", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "茼蒿", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "chickenLeg", name: "白肉类", icon: "🍗", testDays: 3, testFood: "鸡腿肉", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "sigua", name: "蔬菜类", icon: "🥒", testDays: 3, testFood: "丝瓜", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "pork2", name: "红肉类", icon: "🥩", testDays: 3, testFood: "猪里脊", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "lianou", name: "蔬菜类", icon: "🪷", testDays: 3, testFood: "莲藕", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "duck", name: "白肉类", icon: "🦆", testDays: 3, testFood: "鸭肉", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "lusun", name: "蔬菜类", icon: "🌿", testDays: 3, testFood: "芦笋", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "turkey", name: "白肉类", icon: "🍖", testDays: 3, testFood: "火鸡肉", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "ziganlan", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "紫甘蓝", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "longliyu", name: "鱼类", icon: "🐟", testDays: 3, testFood: "龙利鱼", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "bailuobo", name: "蔬菜类", icon: "🥕", testDays: 3, testFood: "白萝卜", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "xiaren", name: "海鲜类", icon: "🦐", testDays: 3, testFood: "虾仁", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "caixin", name: "蔬菜类", icon: "🥬", testDays: 3, testFood: "菜心", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" },
+    { id: "anchunEgg", name: "蛋类", icon: "🥚", testDays: 3, testFood: "鹌鹑蛋黄", otherFoods: [], tips: "搭配粥一起吃", pairWith: "congee" }
   ],
   vaccineRule: { freezeDays: 3, description: "疫苗当天+后续2天不引入新食材" }
 };
@@ -531,7 +554,7 @@ const STORAGE_KEY = 'xiaoye_vaccine_dates';
 function loadVaccineDates() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : ["2026-08-11", "2026-08-25"]; // 默认值
+    return raw ? JSON.parse(raw) : [];
   } catch (e) { return []; }
 }
 
@@ -607,6 +630,7 @@ function calculateSchedule(vaccineDates) {
       otherFoods: phase.otherFoods,
       tips: phase.tips,
       subStages: phase.subStages || null,
+      pairWith: phase.pairWith || null,
       days: phaseDays,
       startDate: phaseStart.format('YYYY-MM-DD'),
       endDate: phaseEndDate,
@@ -866,7 +890,17 @@ function renderTodayCard() {
     iconWrap.className = 'today-icon-wrap wrap-green';
     statusTxt.className = 'today-status-text ok';
     statusTxt.innerHTML = '';
-    document.getElementById('todayNote').classList.add('hidden');
+    const note = document.getElementById('todayNote');
+    if (phase.pairWith) {
+      note.classList.remove('hidden');
+      if (phase.pairWith === 'unlocked') {
+        note.textContent = '搭配已排敏食材一起吃';
+      } else if (phase.pairWith === 'congee') {
+        note.textContent = '搭配粥一起吃';
+      }
+    } else {
+      note.classList.add('hidden');
+    }
   } else if (today.status === 'vaccine_freeze') {
     document.getElementById('todayIconSVG').innerHTML = '<span style="font-size:48px;line-height:1">🍀</span>';
     document.getElementById('todayFoodName').textContent = today.food || '暂停新食材';
@@ -969,16 +1003,28 @@ function updateSelectedLabel() {
   if (!selectedDate) { el.innerHTML = '点击日历上的日期'; return; }
   const isVaccine = vaccineDatesArr.includes(selectedDate);
   let foodHint = '';
+  let pairHint = '';
 
   // 1. 先从 scheduleData 的 dailyFoods 中找（排敏日）
+  let foundPhase = null;
   for (const phase of scheduleData) {
     for (const food of phase.dailyFoods) {
       if (food.date === selectedDate) {
         foodHint = food.food;
+        foundPhase = phase;
         break;
       }
     }
     if (foodHint) break;
+  }
+
+  // 搭配提示
+  if (foundPhase && foundPhase.pairWith) {
+    if (foundPhase.pairWith === 'unlocked') {
+      pairHint = '搭配已排敏食材';
+    } else if (foundPhase.pairWith === 'congee') {
+      pairHint = '搭配粥一起吃';
+    }
   }
 
   // 2. 如果没找到，向前回溯找最近排敏日的食材（冻结日 + 疫苗日都用）
@@ -1000,6 +1046,7 @@ function updateSelectedLabel() {
   let html = `已选择 <strong style="color:#2C2C2C">${selectedDate}</strong>`;
   if (isVaccine) html += ' · <span style="color:#2196F3">疫苗日</span>';
   if (foodHint) html += `<br/><span style="display:inline-block;margin-top:6px;padding:6px 16px;background:linear-gradient(135deg,#4CAF50,#66BB6A);color:#FFF;border-radius:18px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(76,175,80,0.25)">${foodHint}</span>`;
+  if (pairHint) html += `<br/><span style="display:inline-block;margin-top:4px;padding:4px 12px;background:#FFF3E0;color:#E65100;border-radius:12px;font-size:13px;font-weight:600">${pairHint}</span>`;
   el.innerHTML = html;
 }
 
