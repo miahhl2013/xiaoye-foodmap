@@ -210,6 +210,8 @@
     .cal-cell.is-vaccine .cell-num { color: #1565C0; font-weight: 700; }
     .cal-cell.is-vaccine { background: #F0F7FF; border-radius: 12px; }
     .cal-cell.freeze-day .cell-num { color: #BDBDBD; }
+    .cal-cell.egg-reminder .cell-num { color: #F9A825; font-weight: 700; }
+    .cal-cell.egg-reminder { background: #FFFDE7; border-radius: 12px; }
 
     .cal-legend {
       display: flex; justify-content: center;
@@ -221,6 +223,7 @@
     .cal-legend-dot.green { background: #4CAF50; }
     .cal-legend-dot.gray { background: #CFD8DC; }
     .cal-legend-dot.blue { background: #2196F3; }
+    .cal-legend-dot.gold { background: #FFD700; }
 
     .vaccine-btn-row { display: flex; gap: 10px; margin-top: 14px; }
     .btn-v {
@@ -398,6 +401,7 @@
         <span class="cal-legend-item"><span class="cal-legend-dot green"></span>排敏日</span>
         <span class="cal-legend-item"><span class="cal-legend-dot gray"></span>疫苗休息</span>
         <span class="cal-legend-item"><span class="cal-legend-dot blue"></span>疫苗日</span>
+        <span class="cal-legend-item"><span class="cal-legend-dot gold"></span>蛋黄日</span>
       </div>
       <div class="vaccine-btn-row">
         <button class="btn-v btn-v-mark" onclick="markVaccineDay(true)">
@@ -756,6 +760,26 @@ function getCalendarData(schedule, vaccineDatesArr, start, end) {
   const scheduledMap = {};
   const phaseColors = ['#4CAF50', '#F44336', '#8BC34A', '#FFC107', '#FF9800', '#4CAF50', '#9C27B0', '#00BCD4', '#2196F3', '#FF9800', '#E91E63', '#795548', '#3F51B5', '#FF5722', '#607D8B'];
 
+  // 找到蛋黄阶段的结束日期
+  let eggEndDate = null;
+  for (const phase of schedule) {
+    if (phase.phaseId === 'egg') {
+      eggEndDate = phase.endDate;
+      break;
+    }
+  }
+
+  // 计算蛋黄完成后的每周蛋黄日（从蛋黄结束后第7天开始，每7天一次）
+  const eggReminderSet = new Set();
+  if (eggEndDate) {
+    let eggDay = dayjs(eggEndDate).add(7, 'day');
+    const maxDate = dayjs(end).add(30, 'day');
+    while (!eggDay.isAfter(maxDate)) {
+      eggReminderSet.add(eggDay.format('YYYY-MM-DD'));
+      eggDay = eggDay.add(7, 'day');
+    }
+  }
+
   for (const phase of schedule) {
     for (const food of phase.dailyFoods) {
       scheduledMap[food.date] = {
@@ -817,6 +841,19 @@ function getCalendarData(schedule, vaccineDatesArr, start, end) {
         note: `继续吃${pf.food || ''}`,
         isVaccine: true,
         isFreeze: false
+      });
+    } else if (eggReminderSet.has(dateStr)) {
+      allEntries.push({
+        date: dateStr,
+        food: '完整蛋黄',
+        phaseId: 'eggReminder',
+        phaseName: '蛋黄日',
+        icon: '🥚',
+        status: 'egg_reminder',
+        note: '今天吃一颗完整蛋黄',
+        isVaccine: false,
+        isFreeze: false,
+        isEggReminder: true
       });
     }
 
@@ -971,6 +1008,7 @@ function renderCalendar() {
       cell.classList.add('has-food');
       if (info.isVaccine) cell.classList.add('is-vaccine');
       if (info.isFreeze || info.status === 'vaccine_freeze') cell.classList.add('freeze-day');
+      if (info.isEggReminder) cell.classList.add('egg-reminder');
     }
     if (isToday) cell.classList.add('today');
     if (isSel) cell.classList.add('selected');
@@ -982,7 +1020,7 @@ function renderCalendar() {
     cell.appendChild(num);
 
     if (info) {
-      const dotColor = info.isVaccine ? '#2196F3' : (info.isFreeze || info.status === 'vaccine_freeze') ? '#CFD8DC' : '#4CAF50';
+      const dotColor = info.isEggReminder ? '#FFD700' : info.isVaccine ? '#2196F3' : (info.isFreeze || info.status === 'vaccine_freeze') ? '#CFD8DC' : '#4CAF50';
       const dot = document.createElement('span');
       dot.style.cssText = `display:block;width:4px;height:4px;border-radius:50%;margin-top:2px;background:${dotColor}`;
       cell.appendChild(dot);
